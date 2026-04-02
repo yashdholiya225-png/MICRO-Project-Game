@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Rock Paper Scissors | Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e1e2f, #2a2a3a);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.2);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #ffd966;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            background: #00000066;
+            padding: 15px;
+            border-radius: 50px;
+            margin-bottom: 30px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .score {
+            background: #333;
+            padding: 8px 20px;
+            border-radius: 40px;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
+        }
+
+        .score span {
+            font-size: 2rem;
+            margin-left: 10px;
+            color: #ffd966;
+        }
+
+        .choices {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .choice-btn {
+            background: #2c3e50;
+            border: none;
+            border-radius: 60px;
+            padding: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .choice-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .choice-btn img {
+            width: 70px;
+            height: 70px;
+            pointer-events: none;
+        }
+
+        .result-area {
+            background: #00000099;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            color: white;
+        }
+
+        .result-text {
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .move-display {
+            display: flex;
+            justify-content: space-around;
+            font-size: 1.1rem;
+        }
+
+        .move-display p {
+            background: #1e2a36;
+            padding: 8px 15px;
+            border-radius: 30px;
+        }
+
+        .reset-btn {
+            background: #e67e22;
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .reset-btn:hover {
+            background: #d35400;
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 480px) {
+            .choice-btn img {
+                width: 50px;
+                height: 50px;
+            }
+            .result-text {
+                font-size: 1.2rem;
+            }
+            .score-board {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>✊ ROCK PAPER SCISSORS ✋</h1>
+        <div class="score-board">
+            <div class="score">YOU <span id="player-score">0</span></div>
+            <div class="score">COM <span id="computer-score">0</span></div>
+        </div>
+
+        <div class="choices">
+            <button class="choice-btn" data-choice="rock">
+                <img src="https://cdn-icons-png.flaticon.com/512/3014/3014892.png" alt="Rock">
+            </button>
+            <button class="choice-btn" data-choice="paper">
+                <img src="https://cdn-icons-png.flaticon.com/512/3014/3014906.png" alt="Paper">
+            </button>
+            <button class="choice-btn" data-choice="scissors">
+                <img src="https://cdn-icons-png.flaticon.com/512/3014/3014885.png" alt="Scissors">
+            </button>
+        </div>
+
+        <div class="result-area">
+            <div class="result-text" id="result-message">Click any button to play</div>
+            <div class="move-display">
+                <p>🧑 You: <span id="your-move">-</span></p>
+                <p>🤖 Computer: <span id="computer-move">-</span></p>
+            </div>
+        </div>
+
+        <button class="reset-btn" id="reset-game">🔄 Reset Game</button>
+    </div>
+
+    <script>
+        // Game state
+        let playerScore = 0;
+        let computerScore = 0;
+
+        // DOM elements
+        const playerScoreEl = document.getElementById('player-score');
+        const computerScoreEl = document.getElementById('computer-score');
+        const resultMsgEl = document.getElementById('result-message');
+        const yourMoveSpan = document.getElementById('your-move');
+        const computerMoveSpan = document.getElementById('computer-move');
+
+        // Choices mapping
+        const choices = {
+            rock: { name: 'Rock', emoji: '✊', beats: 'scissors' },
+            paper: { name: 'Paper', emoji: '✋', beats: 'rock' },
+            scissors: { name: 'Scissors', emoji: '✌️', beats: 'paper' }
+        };
+
+        // Get computer choice
+        function getComputerChoice() {
+            const keys = Object.keys(choices);
+            const randomIndex = Math.floor(Math.random() * keys.length);
+            return keys[randomIndex];
+        }
+
+        // Determine winner
+        function getWinner(player, computer) {
+            if (player === computer) return 'tie';
+            if (choices[player].beats === computer) return 'player';
+            return 'computer';
+        }
+
+        // Update UI after game
+        function playGame(playerChoice) {
+            const computerChoice = getComputerChoice();
+            
+            // Display moves
+            yourMoveSpan.innerText = `${choices[playerChoice].emoji} ${choices[playerChoice].name}`;
+            computerMoveSpan.innerText = `${choices[computerChoice].emoji} ${choices[computerChoice].name}`;
+            
+            const winner = getWinner(playerChoice, computerChoice);
+            
+            if (winner === 'player') {
+                playerScore++;
+                resultMsgEl.innerText = `🎉 You win! ${choices[playerChoice].name} beats ${choices[computerChoice].name}.`;
+                resultMsgEl.style.color = '#a3e4a3';
+            } else if (winner === 'computer') {
+                computerScore++;
+                resultMsgEl.innerText = `😵 Computer wins! ${choices[computerChoice].name} beats ${choices[playerChoice].name}.`;
+                resultMsgEl.style.color = '#f5a3a3';
+            } else {
+                resultMsgEl.innerText = `🤝 It's a tie! Both chose ${choices[playerChoice].name}.`;
+                resultMsgEl.style.color = '#ffd966';
+            }
+            
+            // Update scores
+            playerScoreEl.innerText = playerScore;
+            computerScoreEl.innerText = computerScore;
+        }
+
+        // Reset game
+        function resetGame() {
+            playerScore = 0;
+            computerScore = 0;
+            playerScoreEl.innerText = '0';
+            computerScoreEl.innerText = '0';
+            resultMsgEl.innerText = 'Game reset! Click any button to play.';
+            resultMsgEl.style.color = 'white';
+            yourMoveSpan.innerText = '-';
+            computerMoveSpan.innerText = '-';
+        }
+
+        // Event listeners
+        document.querySelectorAll('.choice-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const choice = btn.getAttribute('data-choice');
+                playGame(choice);
+            });
+        });
+        
+        document.getElementById('reset-game').addEventListener('click', resetGame);
+    </script>
+</body>
+</html>
